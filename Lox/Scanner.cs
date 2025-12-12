@@ -4,18 +4,13 @@ namespace Lox;
 
 using System.Collections.Generic;
 
-public class Scanner
+public class Scanner(string source)
 {
-    private readonly string source;
     private readonly List<Token> tokens = [];
-    private int start = 0;
-    private int current = 0;
+    private int start;
+    private int current;
     private int line = 1;
     private bool IsAtEnd => current >= source.Length;
-
-    public Scanner(string source) {
-        this.source = source;
-    }
 
     public List<Token> ScanTokens()
     {
@@ -106,7 +101,7 @@ public class Scanner
     }
 
     private void AddToken(TokenType type, object? literal = null) {
-        string text = source.Substring(start, current);
+        string text = source.Substring(start, current - start);
         tokens.Add(new Token(type, text, literal, line));
     }
     
@@ -149,7 +144,7 @@ public class Scanner
         Advance();
 
         // Trim the surrounding quotes.
-        string value = source.Substring(start + 1, current - 1);
+        string value = source.Substring(start + 1, current - start - 1);
         AddToken(Str, value);
     }
     
@@ -178,12 +173,12 @@ public class Scanner
         // I hate that JavaScript only has floats, I'm not adding that here
         if (hasFraction)
         {
-            AddToken(Int, Double.Parse(source.Substring(start, current)));
+            AddToken(Float, Double.Parse(source.Substring(start, current - start)));
         }
 
         else
         {
-            AddToken(Float, int.Parse(source.Substring(start, current)));
+            AddToken(Int, int.Parse(source.Substring(start, current - start)));
         }
     }
     
@@ -193,7 +188,7 @@ public class Scanner
     private void ConsumeIdentifier() {
         while (char.IsLetterOrDigit(Peek())) Advance();
 
-        AddToken(MatchKeyword(source.Substring(start, current)));
+        AddToken(MatchKeyword(source.Substring(start, current - start)));
     }
 
     private TokenType MatchKeyword(string word) => word switch
